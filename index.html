@@ -219,7 +219,7 @@ body.blackout #ground{opacity:.12}
   <p class="sub">Choose your team names</p>
   <div class="name-fields"><label>RED TEAM (LEFT)<input id="introName0" maxlength="18" placeholder="Red" value="RED" autocomplete="off" spellcheck="false"></label><label>BLUE TEAM (RIGHT)<input id="introName1" maxlength="18" placeholder="Blue" value="BLUE" autocomplete="off" spellcheck="false"></label></div>
   <div class="steps"><div class="step"><i>1</i><svg viewBox="0 0 120 90"><rect x="8" y="6" width="104" height="22" rx="6" fill="#0094ea"/><text x="60" y="23" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">?</text><rect x="8" y="36" width="50" height="22" rx="6" fill="#e2f4ff" stroke="#0094ea" stroke-width="2"/><rect x="62" y="36" width="50" height="22" rx="6" fill="#00b34a" stroke="#00853a" stroke-width="2"/><rect x="8" y="62" width="50" height="22" rx="6" fill="#e2f4ff" stroke="#0094ea" stroke-width="2"/><rect x="62" y="62" width="50" height="22" rx="6" fill="#e2f4ff" stroke="#0094ea" stroke-width="2"/><path d="M78 47l6 6 11-12" fill="none" stroke="#fff" stroke-width="4"/></svg><h3>Answer</h3><p><b>First shot is free!</b> Then answer right to unlock <b>3 shots</b>.</p></div><div class="step"><i>2</i><svg viewBox="0 0 120 90"><path d="M14 8L98 45L14 82" fill="none" stroke="#2b2f38" stroke-width="5" stroke-linejoin="round"/><circle cx="14" cy="8" r="6" fill="#8a919d"/><circle cx="14" cy="82" r="6" fill="#8a919d"/><circle cx="85" cy="45" r="13" fill="#0094ea"/><circle cx="85" cy="45" r="7.15" fill="none" stroke="#fff" stroke-width="2"/><path d="M66 45H34" fill="none" stroke="#0094ea" stroke-width="5" stroke-dasharray="8 4"/><path d="M36 36l-11 9 11 9" fill="none" stroke="#0094ea" stroke-width="5"/></svg><h3>Sling</h3><p>Drag a puck back into the string, aim, and let go.</p></div><div class="step"><i>3</i><svg viewBox="0 0 120 90"><path d="M60 4V30M60 60V86" stroke="#b97a3c" stroke-width="9" stroke-linecap="round"/><circle cx="92" cy="45" r="12" fill="#0094ea"/><circle cx="92" cy="45" r="6.6000000000000005" fill="none" stroke="#fff" stroke-width="2"/><path d="M76 45H30M40 36l-11 9 11 9" fill="none" stroke="#0094ea" stroke-width="5"/><circle cx="14" cy="18" r="9" fill="#ff1745"/><circle cx="14" cy="18" r="4.95" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="45" r="9" fill="#ff1745"/><circle cx="14" cy="45" r="4.95" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="72" r="9" fill="#ff1745"/><circle cx="14" cy="72" r="4.95" fill="none" stroke="#fff" stroke-width="2"/></svg><h3>Score</h3><p>Send all your pucks through the gate. <b>First empty side wins.</b></p></div><div class="step"><i>4</i><svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="36" fill="#e2f4ff" stroke="#0094ea" stroke-width="5"/><text x="60" y="57" text-anchor="middle" font-size="34" font-weight="900" fill="#14213d">5s</text></svg><h3>Careful!</h3><p>A wrong answer <b>freezes</b> your team for 5 seconds.</p></div><div class="step"><i>5</i><svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="38" fill="#fff4cc" stroke="#f0a500" stroke-width="5"/><path d="M68 14L40 50h17l-6 27 30-39H63z" fill="#f0a500"/></svg><h3>Power up</h3><p><b>2 right in a row</b> wins a power-up. Tap it under your side.</p></div></div>
-  <p class="warn">🚨 Watch out: every 45 seconds a siren starts a 10-second sudden event!</p>
+  <p class="warn">🚨 Watch out: every 45 seconds a siren starts a 10-second sudden event! ⭐ Send the golden puck through the gate for a secret power.</p>
   <button id="start">START GAME ▶</button>
  </div>
 </div>
@@ -391,7 +391,7 @@ let team=[];
 const panel=s=>document.getElementById('p'+s);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-function newTeam(){return{streak:0,power:null,iced:0,laser:false,reveal:0,right:false,shots:0,frozen:0,melt:0,delay:0,q:null,think:0}}
+function newTeam(){return{streak:0,power:null,iced:0,laser:false,reveal:0,right:false,rapid:0,heavy:0,shield:0,shots:0,frozen:0,melt:0,delay:0,q:null,think:0}}
 function card(s){            // empty card with a team header; returns its body
   const box=panel(s);box.replaceChildren();box.hidden=false;box.style.fontSize='';
   box.style.animation='none';box.offsetWidth;box.style.animation='';
@@ -557,12 +557,82 @@ function drawRings(){                                // every puck becomes a lit
   g.restore();
 }
 
+/* ---------- golden puck: its own power-ups, won no other way ---------- */
+const GOLD_EVERY=30,GOLD_STAYS=20;
+const GOLD_POWERS=[
+  {name:'🎯 SET-UP',tip:'One of your pucks moves in front of the gate!',use:s=>{
+    const p=pucks.find(q=>!q.gold&&!q.held&&sideOf(q)===s);if(p)Object.assign(p,{x:GC,y:s?MID+140:MID-140,vx:0,vy:0,fly:0,px:undefined,trail:[]})}},
+  {name:'⚡ RAPID FIRE',tip:'4 seconds of free shooting!',use:s=>{
+    Object.assign(team[s],{rapid:4,shots:Math.max(team[s].shots,1),free:false,q:null,frozen:0,melt:0,reveal:0});panel(s).hidden=true}},
+  {name:'🛡️ GATE SHIELD',tip:"Rivals can't get through for 3 seconds!",use:s=>team[s].shield=3},
+  {name:'🐌 HEAVY PUCKS',tip:"The rivals' shots are a bit slower for 6 seconds!",use:s=>team[1-s].heavy=6},
+];
+let goldWait=GOLD_EVERY,goldSide=0,goldBag=[],banner=null;
+function freeSpot(s){                       // an empty place on that team's half
+  let best,room=-1;
+  for(let i=0;i<40;i++){
+    const x=L+PR+Math.random()*(R-L-PR*2),y=s?MID+110+Math.random()*190:MID-110-Math.random()*190;
+    const d=Math.min(...pucks.map(q=>Math.hypot(q.x-x,q.y-y)));
+    if(d>room){room=d;best={x,y}}
+  }
+  return best;
+}
+function resetGold(){goldWait=GOLD_EVERY;goldSide=Math.random()<.5?0:1;banner=null}
+function spawnGold(){
+  if(!started||editingNames||count>0||winner>=0||pucks.some(p=>p.gold))return;
+  goldSide=1-goldSide;                      // the two halves take turns
+  pucks.push({gold:true,s:goldSide,...freeSpot(goldSide),vx:0,vy:0,held:false,fly:0,life:GOLD_STAYS});
+  banner={big:'⭐ GOLDEN PUCK ⭐',small:COL[goldSide].n+', send it through the gate!',col:'#b45309',t:2.2};
+  [784,988,1175].forEach((f,i)=>setTimeout(()=>beep(f,.2,.18,'sine'),i*90));
+}
+function removeGold(){
+  for(const[id,h]of holds)if(h.p.gold)holds.delete(id);
+  pucks=pucks.filter(p=>!p.gold);goldWait=GOLD_EVERY;
+}
+function gold(dt){
+  if(banner&&(banner.t-=dt)<=0)banner=null;
+  for(const t of team)for(const k of['rapid','heavy','shield'])if(t[k]>0)t[k]=Math.max(0,t[k]-dt);
+  const p=pucks.find(q=>q.gold);
+  if(!p){if((goldWait-=dt)<=0)spawnGold();return}
+  const now=sideOf(p);
+  if(!p.held&&now!==p.s){                   // it went through: the side it left wins the prize
+    const s=p.s;removeGold();
+    if(!goldBag.length)goldBag=shuffle([...GOLD_POWERS]);
+    const k=goldBag.pop();k.use(s);
+    banner={big:k.name,small:COL[s].n+': '+k.tip,col:COL[s].c,t:3};
+    [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.25,.15,'square'),i*80));
+    return;
+  }
+  if(!p.held&&(p.life-=dt)<=0)removeGold();
+}
+function drawShields(){                     // screen space: a glowing bar across the gate
+  team.forEach((t,s)=>{
+    if(!(t.shield>0)||winner>=0)return;
+    const x=500+(s?-7:7);                   // sits on the rivals' face of the gate
+    g.save();g.lineCap='round';g.strokeStyle=COL[s].c;g.shadowColor=COL[s].c;g.shadowBlur=18*S;g.lineWidth=11;
+    g.beginPath();g.moveTo(x,600-GC-GAP/2+4);g.lineTo(x,600-GC+GAP/2-4);g.stroke();
+    g.strokeStyle='#fff';g.lineWidth=3;g.shadowBlur=0;g.stroke();g.restore();
+  });
+}
+function drawGoldInfo(){
+  const p=pucks.find(q=>q.gold);
+  if(p){g.save();g.setTransform(S,0,0,S,0,0);g.strokeStyle='#f0a500';g.lineWidth=5;   // time left ring
+    g.beginPath();g.arc(p.y,W-p.x,PR+9,-Math.PI/2,-Math.PI/2+Math.PI*2*p.life/GOLD_STAYS);g.stroke();g.restore()}
+  if(winner>=0)return;
+  team.forEach((t,s)=>{
+    const msg=t.rapid>0?'⚡ RAPID '+Math.ceil(t.rapid):t.heavy>0?'🐌 HEAVY '+Math.ceil(t.heavy):t.shield>0?'🛡️ SHIELD '+Math.ceil(t.shield):'';
+    if(msg)text(msg,s?750:250,552,30,COL[s].c);
+  });
+  if(banner){text(banner.big,500,200,56,banner.col);text(banner.small,500,252,28,'#101624')}
+}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!['INPUT','TEXTAREA'].includes(e.target?.tagName))spawnGold()});
+
 function reset(){
   eggUsed=false;planetTaps=[];
   hideVictory();fireMarks=[];fireEmbers=[];
   endEvent();darkness=0;document.body.classList.remove('blackout');bag=[];clearSnow();sparks=[];flashes=[];slide=null;GC=300;
   if(winner>=0)round++;clock=0;
-  team=[newTeam(),newTeam()];hidePanels();
+  team=[newTeam(),newTeam()];hidePanels();resetGold();
   team.forEach(t=>{t.shots=1;t.free=true});       // each round starts with one free shot
   pucks=[];holds.clear();winner=-1;clear=[0,0];count=2.4;
   for(let s=0;s<2;s++)for(let i=0;i<5;i++)
@@ -646,7 +716,8 @@ function launchVector(h){
 }
 function release(h){
   const p=h.p,t=team[h.s],v=t.shots>0?launchVector(h):null;p.held=false;p.spinReady=0;
-  if(v&&--t.shots===0){t.delay=.9;t.laser=false;t.free=false}
+  if(v&&t.heavy>0){v.x*=.75;v.y*=.75}
+  if(v&&!(t.rapid>0)&&--t.shots===0){t.delay=.9;t.laser=false;t.free=false}
   if(v){p.spinSign=h.spin||0;p.spinLeft=h.spin?SPIN_DISTANCE:0;p.fireUntil=h.spin?performance.now()+2000:0;p.fireSample=0;p.firePrev=null;p.vx=v.x;p.vy=v.y;p.fly=.3;beep(150,.3,.15,'sawtooth')}
 }
 cv.addEventListener('pointerdown',e=>{
@@ -789,7 +860,7 @@ function track(p){                     // a sliding puck sweeps the snow away be
 function trail(p){                     // glowing streak behind a fast puck
   const t=p.trail||(p.trail=[]),fast=!p.held&&Math.hypot(p.vx,p.vy)>220;
   if(fast){t.push([p.y,W-p.x]);if(t.length>12)t.shift()}else t.splice(0,2);
-  g.save();g.lineCap='round';g.strokeStyle=COL[p.s].c;
+  g.save();g.lineCap='round';g.strokeStyle=p.gold?'#f5b301':COL[p.s].c;
   for(let i=1;i<t.length;i++){
     const k=i/t.length;g.globalAlpha=k*.55;g.lineWidth=PR*1.5*k;
     g.beginPath();g.moveTo(...t[i-1]);g.lineTo(...t[i]);g.stroke();
@@ -864,13 +935,14 @@ function step(dt){
       if(a.s!==b.s&&-v>120&&winner<0)clash(a.x+nx*PR,a.y+ny*PR,-v)}
   }
   for(const p of pucks)if(!p.held)for(const[x1,x2]of walls())hitSegment(p,x1,x2);
+  for(const p of pucks)if(!p.held&&team[1-sideOf(p)].shield>0)hitSegment(p,GC-GAP/2,GC+GAP/2);
 }
 function check(dt){
   for(let s=0;s<2;s++){
-    const empty=!pucks.some(p=>sideOf(p)===s);
+    const empty=!pucks.some(p=>!p.gold&&sideOf(p)===s);
     clear[s]=empty?clear[s]+dt:0;
     if(clear[s]>.25&&winner<0){
-      winner=s;winAge=0;score[s]++;endEvent();darkness=0;hidePanels();hud();holds.clear();pucks.forEach(p=>{p.held=false;p.spinReady=0});
+      winner=s;winAge=0;score[s]++;removeGold();banner=null;endEvent();darkness=0;hidePanels();hud();holds.clear();pucks.forEach(p=>{p.held=false;p.spinReady=0});
       [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.25,.25),i*110));
     }
   }
@@ -1033,11 +1105,11 @@ function drawWalls(){                               // screen space
   }
 }
 function buildSprites(){                            // pucks: glow, side wall, bevelled and grooved top
-  COL.forEach((col,i)=>{
+  [...COL,{c:'#f5b301',l:'#fff3b0'}].forEach((col,i)=>{
     const half=PR+34,a=sprites[i]=document.createElement('canvas');a.width=a.height=half*2*S;
     const c=a.getContext('2d');c.setTransform(S,0,0,S,half*S,half*S);
     const disc=(y,r,fill)=>{c.fillStyle=fill;c.beginPath();c.arc(0,y,r,0,7);c.fill()};
-    const dark=i?'#00568f':'#8d0826';
+    const dark=['#8d0826','#00568f','#8a5a00'][i];
     c.save();c.shadowColor=col.c;c.shadowBlur=24*S;disc(2,PR-2,col.c);c.restore();
     c.save();c.shadowColor='rgba(10,20,45,.6)';c.shadowBlur=8*S;c.shadowOffsetX=3*S;c.shadowOffsetY=8*S;disc(4,PR-1,dark);c.restore();
     disc(4,PR-1,grad(c,-PR,0,PR,0,[dark,col.c,dark]));             // side wall
@@ -1052,10 +1124,10 @@ function buildSprites(){                            // pucks: glow, side wall, b
     c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(-10,-17,11,5,-.55,0,7);c.fill();
     const n=neonSprites[i]=document.createElement('canvas');n.width=a.width;n.height=a.height;
     const z=n.getContext('2d');z.setTransform(S,0,0,S,half*S,half*S);
-    const neon=i?'#43caff':'#ff476e';
-    z.shadowColor=neon;z.shadowBlur=23*S;z.fillStyle=i?'#073458':'#540e29';z.strokeStyle=neon;z.lineWidth=4;
+    const neon=['#ff476e','#43caff','#ffd23d'][i];
+    z.shadowColor=neon;z.shadowBlur=23*S;z.fillStyle=['#540e29','#073458','#4a3600'][i];z.strokeStyle=neon;z.lineWidth=4;
     z.beginPath();z.arc(0,0,PR-2,0,7);z.fill();z.stroke();
-    z.shadowBlur=8*S;z.strokeStyle=i?'#baf5ff':'#ffd0da';z.lineWidth=1.8;
+    z.shadowBlur=8*S;z.strokeStyle=['#ffd0da','#baf5ff','#fff1b8'][i];z.lineWidth=1.8;
     for(const r of [PR*.66,PR*.36]){z.beginPath();z.arc(0,0,r,0,7);z.stroke()}
     z.fillStyle='#ffffff';z.beginPath();z.arc(0,0,3.5,0,7);z.fill();
   });
@@ -1112,8 +1184,8 @@ function puck(p){                                   // drawn in screen space fro
   const fall=landing(p);if(!fall)return;
   const drop=1+(1-fall)*(1-fall)*1.3;            // large and faint high up, settling onto the ice
   const args=[x-half*k*drop,y-half*k*drop-(p.held?5:0),half*2*k*drop,half*2*k*drop];
-  if(darkness<1){g.save();g.globalAlpha=(1-darkness)*fall;g.drawImage(sprites[p.s],...args);g.restore()}
-  if(darkness>0){g.save();g.globalAlpha=darkness;g.drawImage(neonSprites[p.s],...args);g.restore()}
+  if(darkness<1){g.save();g.globalAlpha=(1-darkness)*fall;g.drawImage(sprites[p.gold?2:p.s],...args);g.restore()}
+  if(darkness>0){g.save();g.globalAlpha=darkness;g.drawImage(neonSprites[p.gold?2:p.s],...args);g.restore()}
   const spin=p.spinReady||(p.fireUntil>performance.now()?p.spinSign:0);
   if(spin){const now=performance.now(),cy=y-(p.held?5:0),phase=now*.012*spin;
     g.save();const halo=g.createRadialGradient(x,cy,PR*.5,x,cy,PR*2.1);halo.addColorStop(0,'rgba(255,210,70,.1)');halo.addColorStop(.45,'rgba(255,110,0,.65)');halo.addColorStop(1,'rgba(255,50,0,0)');g.fillStyle=halo;g.fillRect(x-PR*2.1,cy-PR*2.1,PR*4.2,PR*4.2);
@@ -1192,7 +1264,7 @@ function draw(){
   g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(scene,0,0);if(darkness>0){g.globalAlpha=darkness;g.drawImage(darkScene,0,0)}g.restore();
   g.save();g.setTransform(S,0,0,S,0,0);if(event?.space)drawSpace();drawWalls();snow();g.globalAlpha=1-darkness*.88;drawDrift();g.restore();
   band(0);band(1);
-  g.save();g.setTransform(S,0,0,S,0,0);pucks.forEach(p=>{if(Q.tracks)track(p);else p.px=undefined;trail(p)});fireTrail();posts();pucks.forEach(puck);if(event?.space)drawRings();g.restore();
+  g.save();g.setTransform(S,0,0,S,0,0);pucks.forEach(p=>{if(Q.tracks)track(p);else p.px=undefined;trail(p)});fireTrail();posts();pucks.forEach(puck);if(event?.space)drawRings();drawShields();g.restore();
   holds.forEach(guide);
   g.save();g.setTransform(S,0,0,S,0,0);drawFlakes();drawSparks();g.restore();
   if(slip){g.fillStyle='rgba(0,220,255,.13)';rr(L,T,R-L,B-T,9);g.fill()}
@@ -1201,6 +1273,7 @@ function draw(){
     text('❄️ ICED '+Math.ceil(t.iced),s?750:250,300,54,'#0369a1')}});
   if(winner<0)team.forEach(drawFrozenLake);
   if(winner<0)team.forEach((t,s)=>{if(t.shots)text(t.free?'FREE SHOT ●':'SHOTS '+'●'.repeat(t.shots),s?750:250,48,30,COL[s].c)});
+  drawGoldInfo();
   if(started&&count>0){const t=count>.6?String(Math.ceil((count-.6)/.6)):'GO!';text(t,500,300,150,'#101624')}
   if(winner>=0){
     g.fillStyle='rgba(255,255,255,.4)';rr(L,T,R-L,B-T,10);g.fill();
@@ -1224,7 +1297,7 @@ function loop(t){
   if(!started||editingNames){}
   else if(count>0)count-=dt;
   else if(winner<0){
-    clock+=dt;quiz(dt);events(dt);holds.forEach(h=>chargeSpin(h,dt));
+    clock+=dt;quiz(dt);events(dt);gold(dt);holds.forEach(h=>chargeSpin(h,dt));
     acc+=dt;while(acc>=1/480){step(1/480);acc-=1/480}
     check(dt);
   }
