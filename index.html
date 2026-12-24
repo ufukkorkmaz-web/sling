@@ -182,6 +182,12 @@ h1.iced b,h1.iced em{color:transparent!important}
   background:linear-gradient(#cdefff,#ffffffe0 55%,#8fd6fb);filter:drop-shadow(0 .05em .05em #0b3b6055);
   clip-path:polygon(0 0,100% 0,97% 32%,94% 4%,86% 6%,83% 75%,80% 6%,68% 3%,66% 40%,63% 3%,52% 8%,49% 100%,46% 8%,34% 3%,31% 52%,28% 4%,17% 6%,14% 82%,11% 6%,4% 3%,2% 36%)}
 #splashStart:active,#intro #start:active{filter:brightness(1.1);box-shadow:inset 0 .09em .12em #fff,inset 0 -.14em .2em #0a6aa8aa,0 .06em 0 #3a9fd4,0 .12em 0 #12507d,0 .25em .4em #0b3b6066,0 0 1em #bff0ffcc;margin-top:.2em}
+/* the timer card freezes over at zero */
+#intro .step::after{content:'';position:absolute;inset:-.15em;border-radius:1em;pointer-events:none;opacity:0;transition:opacity .25s;border:.22em solid #c9efff;
+  background:linear-gradient(115deg,#fff0 35%,#ffffffb0 42%,#fff0 50%),radial-gradient(circle,#fff0 35%,#9fdcff99 75%,#ffffffee);box-shadow:inset 0 0 1.4em #fff,0 0 1.1em #7fd0ff}
+#intro .step.isfrozen::after{opacity:1}
+#intro .step i{z-index:1}
+#intro .step.isfrozen h3::before{content:'❄️ '}
 </style></head><body>
 <div id="bar">
  <button id="rename" title="Change team names" aria-label="Change team names"><svg viewBox="0 0 24 24"><path d="M13 6l5 5M4 20l5-1L21 7l-4-4L5 15z"/></svg><span>TEAMS</span></button>
@@ -1311,6 +1317,68 @@ function paintIceTitle(h1){
 function iceTitles(){for(const h of document.querySelectorAll('#splashTitle,#intro h1'))paintIceTitle(h)}
 document.fonts.load('100px IceFont').then(()=>{iceTitles();dispatchEvent(new Event('resize'))});
 addEventListener('resize',()=>requestAnimationFrame(iceTitles));
+
+/* ---------- animated how-to-play cards ---------- */
+(()=>{
+ const intro=byId('intro'),steps=[...intro.querySelectorAll('.step')],svg=steps.map(e=>e.querySelector('svg'));
+ const RED='#ff1745',BLUE='#0094ea';
+ const puck=(id,col,r)=>`<g id="${id}"><circle r="${r}" fill="${col}"/><circle r="${r*.55}" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+ const finger=id=>`<g id="${id}"><circle r="9" fill="#14213d" opacity=".18"/><path d="M-2 1v-3a3 3 0 0 1 6 0v10l7 2q4 2 3 6l-2 9H0l-7-11q1-4 5-1l2 2z" fill="#ffd2a8" stroke="#7a4a2a" stroke-width="1.5" stroke-linejoin="round"/></g>`;
+ const box=(id,x,y)=>`<rect id="${id}" x="${x}" y="${y}" width="50" height="22" rx="6" fill="#e2f4ff" stroke="${BLUE}" stroke-width="2"/>`;
+ svg[0].innerHTML=`<rect x="8" y="6" width="104" height="22" rx="6" fill="${BLUE}"/><text x="60" y="23" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">?</text>${box('a0',8,36)}${box('a1',62,36)}${box('a2',8,62)}${box('a3',62,62)}<path id="tick" d="M78 47l6 6 11-12" fill="none" stroke="#fff" stroke-width="4"/>${finger('f1')}`;
+ svg[1].innerHTML=`<path id="cord" fill="none" stroke="#2b2f38" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="74" cy="6" r="5.5" fill="#8a919d"/><circle cx="74" cy="84" r="5.5" fill="#8a919d"/><path id="aim" fill="none" stroke="${BLUE}" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>${puck('p2',BLUE,12)}${finger('f2')}`;
+ svg[2].innerHTML=`<path d="M60 4V27M60 63V86" stroke="#b97a3c" stroke-width="9" stroke-linecap="round"/><circle id="flash" cx="60" cy="45" fill="none" stroke="#ffc400" stroke-width="4"/><g transform="translate(14 18)">${puck('r0',RED,9)}</g><g transform="translate(14 72)">${puck('r1',RED,9)}</g>${puck('p3',BLUE,10)}<text id="goal" x="30" y="50" text-anchor="middle" font-size="15" font-weight="900" fill="#00a344">✔</text>`;
+ svg[3].innerHTML=`<circle cx="60" cy="45" r="36" fill="#e2f4ff" stroke="#c4dcef" stroke-width="6"/><circle id="arc" cx="60" cy="45" r="36" fill="none" stroke="${BLUE}" stroke-width="6" stroke-linecap="round" pathLength="100" transform="rotate(-90 60 45)"/><text id="num" x="60" y="57" text-anchor="middle" font-size="34" font-weight="900" fill="#14213d"></text>`;
+ svg[4].innerHTML=`<circle id="halo" cx="60" cy="37" r="31" fill="#fff4cc" stroke="#f0a500" stroke-width="4"/><path id="bolt" d="M67 12L44 42h14l-5 22 25-32H64z" fill="#f0a500"/><text id="s0" x="47" y="87" text-anchor="middle" font-size="20">★</text><text id="s1" x="73" y="87" text-anchor="middle" font-size="20">★</text>`;
+ const $=id=>intro.querySelector('#'+id),set=(id,o)=>{const e=$(id);for(const k in o)e.setAttribute(k,o[k])};
+ const clamp=v=>v<0?0:v>1?1:v,ease=k=>(k=clamp(k),k*k*(3-2*k)),mix=(a,b,k)=>a+(b-a)*k,at=(id,x,y,k=1)=>$(id).setAttribute('transform',`translate(${x} ${y}) scale(${k})`);
+ function answer(t){                       // finger taps the right answer
+  t%=3.4;const go=ease((t-.4)/.8),done=t>1.35&&t<2.9;
+  at('f1',mix(104,88,go),mix(84,50,go),t>1.2&&t<1.42?.82:1);$('f1').style.opacity=t<2.2?1:1-clamp((t-2.2)*3);
+  set('a1',{fill:done?'#00b34a':'#e2f4ff',stroke:done?'#00853a':BLUE});$('tick').style.opacity=done?1:0;
+ }
+ function sling(t){                        // drag back, aim, let go
+  t%=3.2;const REST=56,FULL=96,GO=1.9;
+  let x=REST,bend=74;
+  if(t>=.5&&t<GO){x=mix(REST,FULL,ease((t-.5)/.9));bend=Math.max(74,x+12)}
+  else if(t>=GO){const a=t-GO;x=FULL-a*330;bend=74+34*Math.exp(-a*7)*Math.cos(a*30)*(a<.9?1:0);if(x>74-12)bend=x+12}
+  else x=REST;
+  set('cord',{d:`M74 6L${bend} 45L74 84`});at('p2',t>2.7?REST:x,45);$('p2').style.opacity=t>2.7?clamp((t-2.7)*3):x<-14?0:1;
+  const pulling=t>=.9&&t<GO;set('aim',{d:pulling?`M${x-18} 45H${x-18-(x-REST)*1.1}`:''});
+  const come=ease(t/.45),away=clamp((t-GO)*4);
+  at('f2',(t<GO?mix(96,x,come):x<FULL?FULL+away*8:x),mix(72,48,come)+away*14,t>.45&&t<GO?.85:1);$('f2').style.opacity=t<GO?1:1-away;
+ }
+ function score(t){                        // through the gate
+  t%=2.6;const k=clamp((t-.6)/.55),x=mix(100,27,1-Math.pow(1-k,2));
+  at('p3',x,45);$('p3').style.opacity=t<.3?t/.3:t>2.3?1-clamp((t-2.3)*4):1;
+  const f=clamp((t-.82)/.45);set('flash',{r:8+f*30});$('flash').style.opacity=f>0&&f<1?1-f:0;
+  const g=clamp((t-1.2)*4);$('goal').setAttribute('x',44);$('goal').style.opacity=t<2.3?g:0;
+ }
+ function timer(t){                        // 5 ... 0, the card freezes, thaws, and it starts again
+  t%=7;const left=Math.max(0,5-t),frozen=t>=5&&t<6.6;
+  set('arc',{'stroke-dasharray':`${left*20} 100`});$('arc').style.opacity=left?1:0;
+  const n=Math.ceil(left)+'s';if($('num').textContent!==n)$('num').textContent=n;
+  $('num').setAttribute('fill',left<=2&&!frozen?RED:'#14213d');
+  steps[3].classList.toggle('isfrozen',frozen);
+  svg[3].style.translate=t>=5&&t<5.4?Math.sin(t*70)*4*(5.4-t)/.4+'px 0':'0 0';
+ }
+ function power(t){                        // two right answers light the bolt
+  t%=3.6;const a=t>.7,b=t>1.5,ready=b&&t<3.2;
+  set('s0',{fill:a&&t<3.2?'#f0a500':'#cbd5e1'});set('s1',{fill:ready?'#f0a500':'#cbd5e1'});
+  const k=ready?1+Math.abs(Math.sin((t-1.5)*6))*.12:1;
+  for(const id of['halo','bolt'])$(id).setAttribute('transform',`translate(60 37) scale(${k}) translate(-60 -37)`);
+  $('bolt').setAttribute('fill',ready?'#f0a500':'#e3c98a');
+ }
+ let time=0,prev=0;
+ function frame(now){
+  if(intro.hidden)return;
+  const dt=Math.min(.05,(now-prev)/1000||0);prev=now;
+  if(byId('splash').hidden&&!entering)time+=dt;           // the demo begins once the cards are on screen
+  [answer,sling,score,timer,power].forEach((f,i)=>f(time+(i===3?0:i*.15)));
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+})();
 
 /* ---------- snow-covered ground ---------- */
 function paintSnowfield(c,w,h,d){
