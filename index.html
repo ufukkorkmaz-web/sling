@@ -187,6 +187,9 @@ h1.iced b,h1.iced em{color:transparent!important}
 #intro .step.isfrozen::after{opacity:1}
 #intro .step i{z-index:1}
 #intro .step.isfrozen h3::before{content:'❄️ '}
+/* snow-covered ground around the board; it dims during Blackout */
+#ground{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity .48s}
+body.blackout #ground{opacity:.12}
 </style></head><body>
 <div id="bar">
  <button id="rename" title="Change team names" aria-label="Change team names"><svg viewBox="0 0 24 24"><path d="M13 6l5 5M4 20l5-1L21 7l-4-4L5 15z"/></svg><span>TEAMS</span></button>
@@ -1186,7 +1189,7 @@ function drawFrozenLake(t,s){
 }
 
 function draw(){
-  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(scene,0,0);if(darkness>0){g.globalAlpha=darkness;g.drawImage(darkScene,0,0)}g.restore();
+  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(scene,0,0);if(darkness>0){g.globalAlpha=darkness;g.drawImage(darkScene,0,0)}g.restore();
   g.save();g.setTransform(S,0,0,S,0,0);if(event?.space)drawSpace();drawWalls();snow();g.globalAlpha=1-darkness*.88;drawDrift();g.restore();
   band(0);band(1);
   g.save();g.setTransform(S,0,0,S,0,0);pucks.forEach(p=>{if(Q.tracks)track(p);else p.px=undefined;trail(p)});fireTrail();posts();pucks.forEach(puck);if(event?.space)drawRings();g.restore();
@@ -1443,6 +1446,11 @@ function paintSnowfield(c,w,h,d){
   for(let i=0;i<34;i++)mound(i/33*w,h-Math.random()*h*.07,h*(.08+Math.random()*.09));   // deep pile along the ground
   for(let i=0;i<2600;i++){c.fillStyle=i%3?'#fff':'rgba(130,170,215,.5)';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*1.6,1+Math.random()*1.6)}
 }
+(()=>{                                   // the same snow behind the game screen
+ const cvs=document.createElement('canvas');cvs.id='ground';cvs.setAttribute('aria-hidden','true');document.body.prepend(cvs);
+ function paint(){const d=Math.min(2-level*.5,devicePixelRatio||1);cvs.width=innerWidth*d;cvs.height=innerHeight*d;paintSnowfield(cvs.getContext('2d'),innerWidth,innerHeight,d)}
+ addEventListener('resize',paint);paint();
+})();
 /* the walkthrough sits directly on the snow, with a light snowfall */
 (()=>{
  const intro=byId('intro'),cvs=byId('introSnow'),c=cvs.getContext('2d'),ground=document.createElement('canvas');
