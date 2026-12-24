@@ -138,6 +138,26 @@ body.blackout #alert{color:#d9fbff;border-color:#70dfff;box-shadow:0 0 1em #299c
 body.lite .led svg{filter:none}
 body.lite .panel{box-shadow:none;animation:none}
 body.lite .power.ready,body.lite #alert{animation:none;box-shadow:none}
+/* opening screen: two pucks sweep the snow away */
+#splash{position:fixed;inset:0;z-index:10;overflow:hidden;background:radial-gradient(circle at 50% 45%,#fff,#dceefb 60%,#b9d6ee);color:#14213d;transition:opacity .4s}
+#splash[hidden]{display:none}
+#splash.leaving{opacity:0;pointer-events:none}
+#splashTitle{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;font:italic 900 min(12vw,19vh) system-ui,sans-serif;letter-spacing:.04em;padding:0 .15em;text-shadow:0 .05em 0 #fff,0 .09em .12em #14213d40}
+#splashTitle b{color:#ff1745}#splashTitle em{color:#0094ea;font-style:inherit}
+#splashStart{position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);white-space:nowrap;font-size:min(3.6vw,5.5vh);font-weight:900;padding:.55em 2.2em;border:0;border-radius:2em;background:#00b34a;box-shadow:0 .25em 0 #00853a,0 .5em 1em #0004}
+#splashSnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* walkthrough cards drop in as the blizzard clears */
+#intro.arrive .step{animation:drop .55s cubic-bezier(.2,1.5,.4,1) backwards}
+#intro.arrive .step:nth-child(1){animation-delay:1.05s}#intro.arrive .step:nth-child(2){animation-delay:1.18s}#intro.arrive .step:nth-child(3){animation-delay:1.31s}#intro.arrive .step:nth-child(4){animation-delay:1.44s}#intro.arrive .step:nth-child(5){animation-delay:1.57s}
+@keyframes drop{from{opacity:0;transform:translateY(-2.5em) scale(.7) rotate(-5deg)}}
+/* walkthrough: a full snow screen, no box */
+#intro{background:#e8f2fb}
+#introSnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#intro .box{background:none;border:0;border-radius:0;box-shadow:none}
+#intro h1{font-style:italic;font-size:3.6em;text-shadow:0 .05em 0 #fff,0 .09em .12em #14213d40}
+#intro h1 b{color:#ff1745}#intro h1 em{color:#0094ea;font-style:inherit}
+#intro .step{background:rgba(255,255,255,.78);border-color:#fff;box-shadow:0 .6em 1.2em rgba(60,100,150,.28)}
+#intro .name-fields input{background:#fff;box-shadow:0 .25em .7em rgba(60,100,150,.22)}
 </style></head><body>
 <div id="bar">
  <button id="rename" title="Change team names" aria-label="Change team names"><svg viewBox="0 0 24 24"><path d="M13 6l5 5M4 20l5-1L21 7l-4-4L5 15z"/></svg><span>TEAMS</span></button>
@@ -155,9 +175,15 @@ body.lite .power.ready,body.lite #alert{animation:none;box-shadow:none}
 </div>
 <div id="stage"><div id="alert" hidden></div><canvas id="c"></canvas><div class="panel" id="p0" hidden></div><div class="panel" id="p1" hidden></div></div>
 <div id="powers"><button id="pw0" class="power"></button><button id="pw1" class="power"></button></div>
+<div id="splash">
+ <h1 id="splashTitle"><b>FAST</b> <em>SLING</em></h1>
+ <button id="splashStart">START ▶</button>
+ <canvas id="splashSnow" aria-hidden="true"></canvas>
+</div>
 <div id="intro">
+ <canvas id="introSnow" aria-hidden="true"></canvas>
  <div class="box">
-  <h1>FAST SLING</h1>
+  <h1><b>FAST</b> <em>SLING</em></h1>
   <p class="sub">Choose your team names</p>
   <div class="name-fields"><label>RED TEAM (LEFT)<input id="introName0" maxlength="18" placeholder="Red" value="RED" autocomplete="off" spellcheck="false"></label><label>BLUE TEAM (RIGHT)<input id="introName1" maxlength="18" placeholder="Blue" value="BLUE" autocomplete="off" spellcheck="false"></label></div>
   <div class="steps"><div class="step"><i>1</i><svg viewBox="0 0 120 90"><rect x="8" y="6" width="104" height="22" rx="6" fill="#0094ea"/><text x="60" y="23" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">?</text><rect x="8" y="36" width="50" height="22" rx="6" fill="#e2f4ff" stroke="#0094ea" stroke-width="2"/><rect x="62" y="36" width="50" height="22" rx="6" fill="#00b34a" stroke="#00853a" stroke-width="2"/><rect x="8" y="62" width="50" height="22" rx="6" fill="#e2f4ff" stroke="#0094ea" stroke-width="2"/><rect x="62" y="62" width="50" height="22" rx="6" fill="#e2f4ff" stroke="#0094ea" stroke-width="2"/><path d="M78 47l6 6 11-12" fill="none" stroke="#fff" stroke-width="4"/></svg><h3>Answer</h3><p>Tap the right answer to unlock <b>3 shots</b>.</p></div><div class="step"><i>2</i><svg viewBox="0 0 120 90"><path d="M14 8L98 45L14 82" fill="none" stroke="#2b2f38" stroke-width="5" stroke-linejoin="round"/><circle cx="14" cy="8" r="6" fill="#8a919d"/><circle cx="14" cy="82" r="6" fill="#8a919d"/><circle cx="85" cy="45" r="13" fill="#0094ea"/><circle cx="85" cy="45" r="7.15" fill="none" stroke="#fff" stroke-width="2"/><path d="M66 45H34" fill="none" stroke="#0094ea" stroke-width="5" stroke-dasharray="8 4"/><path d="M36 36l-11 9 11 9" fill="none" stroke="#0094ea" stroke-width="5"/></svg><h3>Sling</h3><p>Drag a puck back into the string, aim, and let go.</p></div><div class="step"><i>3</i><svg viewBox="0 0 120 90"><path d="M60 4V30M60 60V86" stroke="#b97a3c" stroke-width="9" stroke-linecap="round"/><circle cx="92" cy="45" r="12" fill="#0094ea"/><circle cx="92" cy="45" r="6.6000000000000005" fill="none" stroke="#fff" stroke-width="2"/><path d="M76 45H30M40 36l-11 9 11 9" fill="none" stroke="#0094ea" stroke-width="5"/><circle cx="14" cy="18" r="9" fill="#ff1745"/><circle cx="14" cy="18" r="4.95" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="45" r="9" fill="#ff1745"/><circle cx="14" cy="45" r="4.95" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14" cy="72" r="9" fill="#ff1745"/><circle cx="14" cy="72" r="4.95" fill="none" stroke="#fff" stroke-width="2"/></svg><h3>Score</h3><p>Send all your pucks through the gate. <b>First empty side wins.</b></p></div><div class="step"><i>4</i><svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="36" fill="#e2f4ff" stroke="#0094ea" stroke-width="5"/><text x="60" y="57" text-anchor="middle" font-size="34" font-weight="900" fill="#14213d">5s</text></svg><h3>Careful!</h3><p>A wrong answer <b>freezes</b> your team for 5 seconds.</p></div><div class="step"><i>5</i><svg viewBox="0 0 120 90"><circle cx="60" cy="45" r="38" fill="#fff4cc" stroke="#f0a500" stroke-width="5"/><path d="M68 14L40 50h17l-6 27 30-39H63z" fill="#f0a500"/></svg><h3>Power up</h3><p><b>2 right in a row</b> wins a power-up. Tap it under your side.</p></div></div>
@@ -502,7 +528,7 @@ function drawRings(){                                // every puck becomes a lit
 function reset(){
   eggUsed=false;planetTaps=[];
   hideVictory();fireMarks=[];fireEmbers=[];
-  endEvent();darkness=0;document.body.classList.remove('blackout');bag=[];clearSnow();sparks=[];slide=null;GC=300;
+  endEvent();darkness=0;document.body.classList.remove('blackout');bag=[];clearSnow();sparks=[];flashes=[];slide=null;GC=300;
   if(winner>=0)round++;clock=0;
   team=[newTeam(),newTeam()];hidePanels();
   pucks=[];holds.clear();winner=-1;clear=[0,0];count=2.4;
@@ -625,7 +651,32 @@ function fullScreen(){
 }
 tap('new',()=>{if(!editingNames)reset()});
 for(const s of[0,1])document.getElementById('pw'+s).addEventListener('pointerdown',()=>usePower(s));
-tap('start',()=>{applyNames('introName');byId('intro').hidden=true;reset();started=true});
+/* walkthrough -> game: items lift away, the snow melts into the ice, the arena assembles, pucks land */
+let entering=false,dropStart=0;
+function enterGame(){
+  if(entering)return;entering=true;
+  const intro=byId('intro');
+  applyNames('introName');document.activeElement?.blur();reset();
+  if(reducedMotion.matches){intro.hidden=true;started=true;return}
+  const soft='cubic-bezier(.45,0,.2,1)',land='cubic-bezier(.2,.9,.25,1)';
+  intro.classList.remove('arrive');
+  intro.querySelectorAll('h1,.sub,.name-fields,.step,.warn,#start').forEach((e,i)=>e.animate(
+    [{opacity:1,translate:'0 0',scale:1},{opacity:0,translate:'0 -36px',scale:.95}],{duration:380,delay:i*38,easing:'ease-in',fill:'forwards'}));
+  byId('introSnow').animate([{scale:1},{scale:1.12}],{duration:1000,delay:300,easing:soft,fill:'forwards'});
+  intro.animate([{opacity:1},{opacity:0}],{duration:900,delay:420,easing:soft,fill:'forwards'}).onfinish=()=>intro.hidden=true;
+  const rise=(id,from)=>byId(id).animate([{opacity:0,translate:from},{opacity:1,translate:'0 0'}],{duration:650,delay:650,easing:land,fill:'backwards'});
+  rise('bar','0 -100%');rise('powers','0 100%');
+  byId('c').animate([{scale:1.07},{scale:1}],{duration:1200,delay:400,easing:land,fill:'backwards'});
+  dropStart=performance.now()+750;
+  for(let i=0;i<5;i++)setTimeout(()=>beep(420+i*55,.14,.09),1010+i*75);      // pucks clacking down
+  setTimeout(()=>{started=true},1750);                                     // countdown begins once all is in place
+}
+function landing(p){                      // 0 = still in the air, 1 = on the ice
+  if(!dropStart)return 1;
+  const k=(performance.now()-dropStart-(pucks.indexOf(p)%5)*75)/420;
+  return k<0?0:k>1?1:k;
+}
+tap('start',enterGame);
 byId('rename').addEventListener('click',openNames);
 byId('cancelNames').addEventListener('click',()=>closeNames(false));
 byId('renameForm').addEventListener('submit',e=>{e.preventDefault();closeNames(true)});
@@ -714,9 +765,14 @@ function trail(p){                     // glowing streak behind a fast puck
 }
 
 /* ---------- sparks when enemy pucks collide ---------- */
-let sparks=[],sparkTime=0;
+let sparks=[],flashes=[],sparkTime=0;
+const glowImg=document.createElement('canvas');glowImg.width=glowImg.height=128;   // warm glow, painted once
+(()=>{const c=glowImg.getContext('2d'),q=c.createRadialGradient(64,64,0,64,64,64);
+  [[0,'rgba(255,255,235,1)'],[.18,'rgba(255,235,120,.9)'],[.45,'rgba(255,150,20,.5)'],[1,'rgba(255,100,0,0)']].forEach(a=>q.addColorStop(...a));
+  c.fillStyle=q;c.fillRect(0,0,128,128)})();
 function clash(bx,by,speed){             // board position of the hit, and how hard it was
   const x=by,y=W-bx,n=Math.min(16,6+speed/120|0)*Q.fx|0;
+  flashes.push({x,y,r:36+Math.min(30,speed/45),life:1});   // harder hit, bigger glow
   for(let i=0;i<n;i++){
     const a=Math.random()*7,v=90+Math.random()*Math.min(420,speed*.45);
     sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,age:.22+Math.random()*.2});
@@ -726,6 +782,11 @@ function drawSparks(){
   const now=performance.now()/1000,dt=Math.min(.05,now-sparkTime);sparkTime=now;
   sparks=sparks.filter(k=>(k.life-=dt/k.age)>0);
   g.save();g.lineCap='round';
+  flashes=flashes.filter(f=>(f.life-=dt/.32)>0);
+  for(const f of flashes){
+    const r=f.r*(1.25-.25*f.life);g.globalAlpha=f.life*(.85+darkness*.15);
+    g.drawImage(glowImg,f.x-r,f.y-r,r*2,r*2);
+  }
   for(const k of sparks){
     k.x+=k.vx*dt;k.y+=k.vy*dt;k.vx*=.92;k.vy*=.92;
     g.globalAlpha=k.life;g.beginPath();g.moveTo(k.x,k.y);g.lineTo(k.x-k.vx*.035,k.y-k.vy*.035);
@@ -1015,8 +1076,10 @@ function fireTrail(){
 }
 function puck(p){                                   // drawn in screen space from a ready-made sprite
   const half=PR+34,x=p.y,y=W-p.x,k=p.held?1.08:1;
-  const args=[x-half*k,y-half*k-(p.held?5:0),half*2*k,half*2*k];
-  if(darkness<1){g.save();g.globalAlpha=1-darkness;g.drawImage(sprites[p.s],...args);g.restore()}
+  const fall=landing(p);if(!fall)return;
+  const drop=1+(1-fall)*(1-fall)*1.3;            // large and faint high up, settling onto the ice
+  const args=[x-half*k*drop,y-half*k*drop-(p.held?5:0),half*2*k*drop,half*2*k*drop];
+  if(darkness<1){g.save();g.globalAlpha=(1-darkness)*fall;g.drawImage(sprites[p.s],...args);g.restore()}
   if(darkness>0){g.save();g.globalAlpha=darkness;g.drawImage(neonSprites[p.s],...args);g.restore()}
   const spin=p.spinReady||(p.fireUntil>performance.now()?p.spinSign:0);
   if(spin){const now=performance.now(),cy=y-(p.held?5:0),phase=now*.012*spin;
@@ -1155,6 +1218,179 @@ addEventListener('wheel',block,{passive:false});          // includes pinch on t
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault()});
 addEventListener('pointerdown',()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()},true);
 document.body.classList.toggle('lite',level===2);addEventListener('resize',size);size();reset();hud();requestAnimationFrame(loop);
+
+/* ---------- snow-covered ground ---------- */
+function paintSnowfield(c,w,h,d){
+  c.setTransform(d,0,0,d,0,0);c.globalCompositeOperation='source-over';
+  const blob=(x,y,r,col,a)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.6,`rgba(${col},${a*.7})`);q.addColorStop(1,`rgba(${col},0)`);c.fillStyle=q;c.fillRect(x-r,y-r,r*2,r*2)};
+  const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#f4f9fe');q.addColorStop(1,'#d8e7f5');c.fillStyle=q;c.fillRect(0,0,w,h);
+  const mound=(x,y,r)=>{blob(x+r*.12,y+r*.3,r,'120,155,200',.3);blob(x,y,r*.92,'255,255,255',.97)};
+  for(let i=0;i<150;i++)mound(Math.random()*w,Math.random()*h,18+Math.random()*Math.min(w,h)*.09);
+  for(let i=0;i<34;i++)mound(i/33*w,h-Math.random()*h*.07,h*(.08+Math.random()*.09));   // deep pile along the ground
+  for(let i=0;i<2600;i++){c.fillStyle=i%3?'#fff':'rgba(130,170,215,.5)';c.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*1.6,1+Math.random()*1.6)}
+}
+/* the walkthrough sits directly on the snow, with a light snowfall */
+(()=>{
+ const intro=byId('intro'),cvs=byId('introSnow'),c=cvs.getContext('2d'),ground=document.createElement('canvas');
+ const air=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.03+Math.random()*.06}));
+ let w,h,d,prev=0,time=0;
+ function layout(){
+  w=innerWidth;h=innerHeight;d=Math.min(2-level*.5,devicePixelRatio||1);
+  for(const k of[cvs,ground]){k.width=w*d;k.height=h*d}
+  paintSnowfield(ground.getContext('2d'),w,h,d);
+ }
+ function frame(now){
+  if(intro.hidden)return;
+  const dt=Math.min(.05,(now-prev)/1000||0);prev=now;time+=dt;
+  c.setTransform(1,0,0,1,0,0);c.drawImage(ground,0,0);c.setTransform(d,0,0,d,0,0);
+  c.fillStyle='#fff';c.strokeStyle='#b4cfea';
+  for(let i=0;i<air.length*Q.fx;i++){const f=air[i];f.y=(f.y+f.v*dt)%1;c.beginPath();c.arc(f.x*w+Math.sin(time+f.r*9)*8,f.y*h,f.r,0,7);c.fill();c.stroke()}
+  requestAnimationFrame(frame);
+ }
+ addEventListener('resize',()=>{if(!intro.hidden)layout()});
+ layout();requestAnimationFrame(frame);
+})();
+
+/* ---------- opening animation ---------- */
+(()=>{
+ const splash=byId('splash'),cvs=byId('splashSnow'),c=cvs.getContext('2d'),title=byId('splashTitle'),btn=byId('splashStart');
+ const snowLayer=document.createElement('canvas'),sc=snowLayer.getContext('2d');   // the snow that gets swept
+ const WAIT=.6,SHOT=.55,GAP_T=.15,END=WAIT+SHOT*2+GAP_T;
+ let w,h,d,time=reducedMotion.matches?END:0,prev=0,shots,spray=[];
+ const air=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.03+Math.random()*.06}));
+ byId('intro').inert=true;btn.disabled=true;
+ function blob(x,y,r,col,a){const q=sc.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.6,`rgba(${col},${a*.7})`);q.addColorStop(1,`rgba(${col},0)`);sc.fillStyle=q;sc.fillRect(x-r,y-r,r*2,r*2)}
+ const paintSnow=()=>paintSnowfield(sc,w,h,d);
+ function layout(){
+  w=innerWidth;h=innerHeight;d=Math.min(2-level*.5,devicePixelRatio||1);
+  for(const k of[cvs,snowLayer]){k.width=w*d;k.height=h*d}
+  const lane=(el,side)=>{const r=Math.max(el.offsetHeight*.62,46);return{y:el.offsetTop,r,from:side?w+r*2:-r*2,to:side?-r*2:w+r*2,done:0}};
+  shots=[lane(title,0),lane(btn,1)];spray=[];paintSnow();
+ }
+ const at=(s,k)=>[s.from+(s.to-s.from)*k,s.y+Math.sin(k*Math.PI*2)*s.r*.07];
+ function sweep(s,upto,live){                 // clear the snow from the last position to this one
+  const steps=Math.ceil(Math.abs(s.to-s.from)*(upto-s.done)/(s.r*.18));
+  for(let i=1;i<=steps;i++){
+    const [x,y]=at(s,s.done+(upto-s.done)*i/steps);
+    sc.globalCompositeOperation='destination-out';
+    sc.fillStyle='#000';sc.beginPath();sc.arc(x,y,s.r*(.96+Math.random()*.12),0,7);sc.fill();
+    sc.globalCompositeOperation='source-over';
+    for(const side of[-1,1]){                 // ridges of pushed snow along the path
+      const yy=y+side*s.r*(1.06+Math.random()*.22),r=s.r*(.08+Math.random()*.14);
+      blob(x+2,yy+4,r,'110,150,200',.35);blob(x,yy,r,'255,255,255',.95);
+    }
+    if(live&&i%2)spray.push({x,y:y+(Math.random()-.5)*s.r*1.6,vx:(Math.random()-.3)*260*Math.sign(s.to-s.from),vy:-60-Math.random()*280,r:2+Math.random()*6,life:1});
+  }
+  s.done=upto;
+ }
+ function puckAt(x,y,r,col,dark,light,spin){
+  c.save();c.translate(x,y);c.shadowColor='rgba(10,20,45,.5)';c.shadowBlur=r*.3;c.shadowOffsetY=r*.18;
+  c.fillStyle=dark;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.shadowColor='transparent';
+  const q=c.createRadialGradient(-r*.3,-r*.4,r*.05,0,-r*.08,r);q.addColorStop(0,light);q.addColorStop(.55,col);q.addColorStop(1,col);
+  c.fillStyle=q;c.beginPath();c.arc(0,-r*.08,r*.9,0,7);c.fill();
+  c.rotate(spin);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=r*.08;
+  for(const k of[.62,.34]){c.beginPath();c.arc(0,0,r*k,.3,5.9);c.stroke()}
+  c.restore();
+ }
+ function frame(now){
+  if(splash.hidden)return;
+  const dt=Math.min(.05,(now-prev)/1000||0);prev=now;time+=dt;
+  shots.forEach((s,i)=>{
+    const k=Math.max(0,Math.min(1,(time-WAIT-i*(SHOT+GAP_T))/SHOT)),e=1-Math.pow(1-k,1.8);
+    if(e>s.done){if(!s.done&&time<END)beep(150,.3,.2,'sawtooth');sweep(s,e,time<END)}
+  });
+  if(btn.disabled&&time>=END-.25){btn.disabled=false}
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cvs.width,cvs.height);c.drawImage(snowLayer,0,0);c.setTransform(d,0,0,d,0,0);
+  shots.forEach((s,i)=>{if(s.done>0&&s.done<1){const[x,y]=at(s,s.done);
+    puckAt(x,y,s.r*.86,i?'#00a8ff':'#ff1745',i?'#00568f':'#8d0826',i?'#8fe3ff':'#ff8aa0',s.done*18*(i?-1:1))}});
+  spray=spray.filter(p=>(p.life-=dt*1.5)>0);
+  for(const p of spray){p.vy+=620*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.globalAlpha=p.life;c.fillStyle='#fff';c.strokeStyle='#a9c8e8';c.lineWidth=1;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();c.stroke()}
+  c.globalAlpha=.9;c.fillStyle='#fff';c.strokeStyle='#b4cfea';
+  for(const f of air){f.y=(f.y+f.v*dt)%1;c.beginPath();c.arc(f.x*w+Math.sin(time+f.r*9)*8,f.y*h,f.r,0,7);c.fill();c.stroke()}
+  c.globalAlpha=1;
+  requestAnimationFrame(frame);
+ }
+ /* blizzard: a wall of snow sweeps in, whites out the screen, then blows away to show the walkthrough */
+ function windSound(){
+  if(!ac)return;
+  const T=2.5,t=ac.currentTime,len=ac.sampleRate*T,buf=ac.createBuffer(1,len,ac.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=Math.random()*2-1;
+  const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g2=ac.createGain();src.buffer=buf;f.type='bandpass';f.Q.value=1.6;
+  f.frequency.setValueAtTime(250,t);f.frequency.exponentialRampToValueAtTime(1300,t+.8);f.frequency.exponentialRampToValueAtTime(500,t+1.35);
+  f.frequency.exponentialRampToValueAtTime(1000,t+1.7);f.frequency.exponentialRampToValueAtTime(200,t+T);
+  g2.gain.setValueAtTime(.001,t);g2.gain.exponentialRampToValueAtTime(.55,t+.8);g2.gain.setValueAtTime(.45,t+1.4);g2.gain.exponentialRampToValueAtTime(.001,t+T);
+  src.connect(f).connect(g2).connect(ac.destination);src.start();
+ }
+ function puffSprite(core,shade){          // one soft, lumpy snow cloud, painted once
+  const a=document.createElement('canvas');a.width=a.height=256;const x=a.getContext('2d');
+  for(let i=0;i<38;i++){
+    const an=Math.random()*7,k=Math.random()*70,px=128+Math.cos(an)*k,py=128+Math.sin(an)*k,r=26+Math.random()*32;
+    const q=x.createRadialGradient(px,py-r*.25,0,px,py,r);q.addColorStop(0,`rgba(${core},.9)`);q.addColorStop(.6,`rgba(${shade},.5)`);q.addColorStop(1,`rgba(${shade},0)`);
+    x.fillStyle=q;x.fillRect(px-r,py-r,r*2,r*2);
+  }
+  return a;
+ }
+ function blizzard(){
+  if(reducedMotion.matches){splash.classList.add('leaving');setTimeout(()=>splash.hidden=true,400);return}
+  const out=document.createElement('canvas'),dp=Math.min(d,level===0?1.5:1);out.width=w*dp;out.height=h*dp;
+  out.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:10';
+  const x=out.getContext('2d');document.body.append(out);
+  const amount=[1,.6,.35][level],soft=w*.35;
+  const puffs=[puffSprite('255,255,255','232,242,252'),puffSprite('255,255,255','190,213,238')];
+  const cloud=()=>({y:Math.random()*1.15-.07,off:(Math.random()-.5)*soft*.9,r:h*(.14+Math.random()*.22),img:puffs[Math.random()<.6?0:1],spin:Math.random()*7,v:(Math.random()-.5)*2});
+  const front=Array.from({length:Math.round(34*amount)},cloud),back=Array.from({length:Math.round(34*amount)},cloud),body=Array.from({length:Math.round(26*amount)},()=>({...cloud(),x:Math.random()}));
+  const flake=()=>({x:Math.random(),y:Math.random(),z:Math.random(),a:Math.random()*7});
+  const flakes=Array.from({length:Math.round(650*amount)},flake),big=Array.from({length:Math.round(26*amount)},flake);
+  const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+  const COVER=.85,CLEAR=1.3,END=2.5;let t0,arrived=false;
+  const puff=(c,px,t)=>{const py=c.y*h+Math.sin(t*3+c.spin)*h*.025,r=c.r;x.save();x.translate(px,py);x.rotate(c.spin+t*c.v);x.drawImage(c.img,-r,-r,r*2,r*2);x.restore()};
+  windSound();
+  (function run(now){
+    if(t0===undefined)t0=now;const t=(now-t0)/1000;
+    if(t>=COVER+.1&&!arrived){arrived=true;splash.hidden=true;byId('intro').classList.add('arrive')}
+    x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);
+    const lead=-soft+ease(t/COVER)*(w+soft*2.4),tail=-soft*1.6+ease((t-CLEAR)/(END-CLEAR-.15))*(w+soft*3.2);
+    const wind=Math.min(1,t/.35)*(1-ease((t-2)/(END-2)));
+    // the wall of snow
+    const L0=Math.max(0,tail-soft*.5),L1=Math.min(w,lead+soft*.3);
+    if(L1>L0){
+      const span=lead-tail+soft,q=x.createLinearGradient(tail-soft*.5,0,lead+soft*.5,0),k=Math.max(.02,Math.min(.45,soft/Math.max(span,1)));
+      q.addColorStop(0,'rgba(236,245,253,0)');q.addColorStop(k,'rgba(240,247,254,1)');q.addColorStop(1-k,'rgba(240,247,254,1)');q.addColorStop(1,'rgba(236,245,253,0)');
+      x.fillStyle=q;x.fillRect(L0,0,L1-L0,h);
+    }
+    for(const c of back)puff(c,tail+c.off,t);
+    for(const c of body){const px=((c.x+t*.55)%1.3-.15)*w;if(px<lead-soft*.4&&px>tail+soft*.4){x.globalAlpha=.55;puff(c,px,t);x.globalAlpha=1}}
+    for(const c of front)puff(c,lead+c.off,t);
+    // driving snow
+    x.lineCap='round';
+    for(const f of flakes){
+      const px=((f.x+t*(.7+f.z*1.6))%1.15-.07)*w,py=((f.y+t*(.12+f.z*.2)+Math.sin(t*5+f.a)*.012)%1)*h,len=14+f.z*70;
+      x.globalAlpha=wind*(.45+f.z*.55);x.strokeStyle=f.z>.55?'#fff':'#a9c6e6';x.lineWidth=1+f.z*3;
+      x.beginPath();x.moveTo(px,py);x.lineTo(px-len,py-len*.16);x.stroke();
+    }
+    for(const f of big){                    // large flakes rushing past the camera
+      const px=((f.x+t*(1.3+f.z))%1.4-.2)*w,py=((f.y+t*.25)%1)*h,r=h*(.012+f.z*.03);
+      x.globalAlpha=wind*.6;x.drawImage(puffs[0],px-r*3,py-r*1.6,r*6,r*3.2);
+    }
+    // frost creeping in from the edges
+    const frost=ease(t/COVER)*(1-ease((t-1.7)/.7));
+    if(frost>0){
+      x.globalAlpha=frost;const q=x.createRadialGradient(w/2,h/2,Math.min(w,h)*(.75-.45*frost),w/2,h/2,Math.hypot(w,h)/2);
+      q.addColorStop(0,'rgba(200,232,255,0)');q.addColorStop(1,'rgba(190,226,255,.85)');x.fillStyle=q;x.fillRect(0,0,w,h);
+    }
+    x.globalAlpha=1;
+    if(t<END)requestAnimationFrame(run);else out.remove();
+  })(performance.now());
+ }
+ splash.addEventListener('pointerdown',()=>{if(time<END){time=END;spray=[]}});   // tap to skip
+ btn.addEventListener('click',()=>{
+  if(btn.disabled)return;
+  btn.disabled=true;byId('intro').inert=false;dispatchEvent(new Event('resize'));
+  blizzard();
+ });
+ addEventListener('resize',()=>{if(!splash.hidden)layout()});
+ layout();requestAnimationFrame(frame);
+})();
 
 /* Measure natural content, then scale only the welcome card if necessary. */
 (()=>{
